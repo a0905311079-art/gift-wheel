@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>12月年末交換禮物活動｜幸運抽獎</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#eaf7fc,#f8fbfd 55%,#e6f2fa);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;color:#496b83;display:flex;justify-content:center;align-items:center;padding:24px}
+main{width:min(100%,560px);text-align:center;background:#ffffffc9;border:1px solid #fff;border-radius:28px;padding:30px 22px;box-shadow:0 18px 55px #8bb5cc30}
+.kicker{font-size:12px;letter-spacing:3px;color:#8aaec2}.decor{font-size:24px;margin:8px 0}
+h1{font-size:clamp(23px,5vw,32px);margin:8px 0 6px;color:#527c99}.intro{font-size:14px;color:#8ba8ba;margin:0 0 22px}
+.wheel-wrap{position:relative;width:min(82vw,390px);aspect-ratio:1;margin:0 auto 24px}
+canvas{width:100%;height:100%;display:block}.pointer{position:absolute;z-index:2;top:-7px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:34px solid #527c99;filter:drop-shadow(0 3px 3px #678ba455)}
+button{border:0;background:#83b5d3;color:white;border-radius:999px;padding:15px 48px;font-size:17px;font-weight:750;letter-spacing:2px;box-shadow:0 5px 0 #6599b8;cursor:pointer;transition:transform .15s}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #6599b8}button:disabled{opacity:.6;cursor:wait}
+.result{margin:23px auto 0;max-width:440px;min-height:105px;padding:17px 14px;background:#eff8fc;border:1px solid #c9e2ef;border-radius:18px;display:flex;flex-direction:column;justify-content:center}
+.label{font-size:11px;letter-spacing:2px;color:#91aabd}.answer{font-size:20px;font-weight:750;color:#426c89;margin-top:8px;line-height:1.5}
+.foot{font-size:12px;color:#9bb3c2;margin-top:20px}
+@media(max-width:400px){main{padding:24px 14px}.wheel-wrap{width:min(84vw,340px)}}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">🎄 CHRISTMAS GIFT EXCHANGE 🎁</div>
+  <div class="decor">❄️ ✦ 🩵 ✦ ❄️</div>
+  <h1>12月年末交換禮物活動</h1>
+  <p class="intro">準備好了嗎？看看今天的幸運禮物會是什麼！</p>
+  <div class="wheel-wrap"><div class="pointer"></div><canvas id="wheel" width="800" height="800" aria-label="抽獎轉盤，五個數字選項"></canvas></div>
+  <button id="spin">開始抽獎 ✨</button>
+  <section class="result" aria-live="polite">
+    <div class="label">YOUR LUCKY GIFT</div>
+    <div class="answer" id="answer">等待幸運降臨 ⋆｡˚</div>
+  </section>
+  <div class="foot">祝大家年末愉快・抽到喜歡的禮物 ♡</div>
+</main>
+<script>
+(() => {
+ const gifts=["星球工坊 爆米花","勇士豬肉乾","大武山牧場 雞蛋小鬆餅","星巴克禮卷","Joyce Chocolate 生巧克力禮盒"];
+ const colors=["#A9D5EB","#F5D9D9","#B8D9CC","#F5E4AF","#D4C8E8"];
+ const canvas=document.getElementById("wheel"),ctx=canvas.getContext("2d");
+ const button=document.getElementById("spin"),answer=document.getElementById("answer");
+ const n=5,arc=Math.PI*2/n;let rotation=0,spinning=false;
+ function draw(){
+  const cx=400,cy=400,r=375;ctx.clearRect(0,0,800,800);
+  for(let i=0;i<n;i++){
+   const start=rotation-Math.PI/2+i*arc;
+   ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,start+arc);ctx.closePath();
+   ctx.fillStyle=colors[i];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=8;ctx.stroke();
+   const mid=start+arc/2;ctx.save();ctx.translate(cx+Math.cos(mid)*235,cy+Math.sin(mid)*235);
+   ctx.fillStyle="#42617a";ctx.font="bold 88px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(i+1),0,0);ctx.restore();
+  }
+  ctx.beginPath();ctx.arc(cx,cy,73,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.lineWidth=9;ctx.strokeStyle="#d5eaf4";ctx.stroke();
+  ctx.fillStyle="#739bb5";ctx.font="bold 30px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("LUCKY",cx,cy);
+ }
+ draw();
+ button.addEventListener("click",()=>{
+  if(spinning)return;spinning=true;button.disabled=true;
+  answer.textContent="轉動中⋯祝你好運！";
+  const winner=Math.floor(Math.random()*n);
+  const target=((Math.PI*2-(winner+.5)*arc)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+  const current=((rotation%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+  const delta=(target-current+Math.PI*2)%(Math.PI*2);
+  const from=rotation,total=from+Math.PI*2*7+delta,duration=5200,start=performance.now();
+  function animate(now){
+   const t=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-t,4);
+   rotation=from+(total-from)*ease;draw();
+   if(t<1)requestAnimationFrame(animate);
+   else{rotation=total;draw();spinning=false;button.disabled=false;answer.textContent=(winner+1)+". "+gifts[winner];}
+  }
+  requestAnimationFrame(animate);
+ });
+})();
+</script>
+</body>
+</html>
